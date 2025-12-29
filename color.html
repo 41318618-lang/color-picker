@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超級調色盤工具</title>
+    <style>
+        /* 讓整個網頁置中，背景色會隨著選擇改變 */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #3498db; /* 預設背景色 */
+            transition: background-color 0.3s; /* 讓顏色切換時有漸層動畫 */
+        }
+
+        /* 中間的白色卡片 */
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 300px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        /* 顏色選擇器的樣式 */
+        #colorPicker {
+            width: 100px;
+            height: 100px;
+            border: none;
+            cursor: pointer;
+            background: none;
+        }
+
+        /* 顯示代碼的區域 */
+        .code-box {
+            background-color: #f0f0f0;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .label {
+            color: #888;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>🎨 調色盤工具</h2>
+        <p>點擊下方方塊選擇顏色</p>
+        
+        <input type="color" id="colorPicker" value="#3498db">
+        
+        <br><br>
+
+        <div class="code-box">
+            <span class="label">HEX</span>
+            <span id="hexValue">#3498db</span>
+        </div>
+
+        <div class="code-box">
+            <span class="label">RGB</span>
+            <span id="rgbValue">rgb(52, 152, 219)</span>
+        </div>
+
+        <div class="code-box">
+            <span class="label">HSL</span>
+            <span id="hslValue">hsl(204, 70%, 53%)</span>
+        </div>
+    </div>
+
+    <script>
+        // 1. 抓取 HTML 裡的元素
+        const colorPicker = document.getElementById('colorPicker');
+        const hexDisplay = document.getElementById('hexValue');
+        const rgbDisplay = document.getElementById('rgbValue');
+        const hslDisplay = document.getElementById('hslValue');
+        const body = document.body;
+
+        // 2. 監聽：當顏色改變時，執行 updateColor 函式
+        colorPicker.addEventListener('input', updateColor);
+
+        // 主程式：更新所有數值
+        function updateColor() {
+            const hex = colorPicker.value; // 取得選到的 HEX (例如 #ff0000)
+            
+            // 更新背景色
+            body.style.backgroundColor = hex;
+            
+            // 更新文字顯示
+            hexDisplay.textContent = hex;
+            
+            // 轉換並更新 RGB
+            const rgb = hexToRgb(hex);
+            rgbDisplay.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+            // 轉換並更新 HSL
+            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+            hslDisplay.textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        }
+
+        // --- 以下是數學轉換工具 (不用死背，知道功能就好) ---
+
+        // HEX 轉 RGB 的公式
+        function hexToRgb(hex) {
+            // 把 # 去掉
+            hex = hex.replace('#', '');
+            // 切割成紅、綠、藍
+            var r = parseInt(hex.substring(0, 2), 16);
+            var g = parseInt(hex.substring(2, 4), 16);
+            var b = parseInt(hex.substring(4, 6), 16);
+            return { r, g, b };
+        }
+
+        // RGB 轉 HSL 的公式 (比較複雜的數學運算)
+        function rgbToHsl(r, g, b) {
+            r /= 255, g /= 255, b /= 255;
+            var max = Math.max(r, g, b), min = Math.min(r, g, b);
+            var h, s, l = (max + min) / 2;
+
+            if (max == min) {
+                h = s = 0; // 灰色
+            } else {
+                var d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+    </script>
+</body>
+</html>
